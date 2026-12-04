@@ -12,6 +12,7 @@ def main():
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--key", required=True)
+    parser.add_argument("--fail-on-change", action="store_true", help="Exit 2 when differences are found")
     args = parser.parse_args()
 
     def load(path):
@@ -41,6 +42,8 @@ def main():
     report = {"added": sorted(after.keys() - before.keys()),
               "removed": sorted(before.keys() - after.keys()), "changed": changed}
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+    if args.fail_on_change and any(report.values()):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":
